@@ -72,10 +72,10 @@ WHERE deviceGroups.device_serial IN (
   SELECT deviceGroups.device_serial FROM deviceGroups GROUP BY deviceGroups.device_serial HAVING count(*) > 1
   );
 
-
 -- 5. Calculate the average of the measurements recorded for each sensor.?
 SELECT sensors.name AS SENSOR_NAME, AVG(measurements.value) as AVERAGE_MEASUREMENTS FROM sensors JOIN measurements ON
 sensors.id = measurements.sensor_id GROUP BY sensors.id , sensors.name;
+
 
 -- 6. Identify the sensor that recorded the highest measurement value.? using subquery
 select sensors.name as SENSOR_NAME , measurements.value as HIGHEST_VALUE FROM sensors JOIN measurements ON
@@ -90,7 +90,8 @@ locations.id = devices.location_id GROUP BY locations.id, locations.name;
 SELECT sensors.name AS SENSOR_NAME,  measurements.value AS LATEST_VALUE,   measurements.date AS DATE FROM measurements  JOIN
 sensors ON sensors.id = measurements.sensor_id WHERE (measurements.sensor_id, measurements.date) IN (
 SELECT sensor_id,   MAX(date)     FROM measurements
-GROUP BY sensor_id   );
+GROUP BY sensor_id 
+);
 
 -- 9. Identify the location containing the greatest number of devices.?
 
