@@ -1,20 +1,4 @@
 
-<?php
-require_once __DIR__ . '/../config/database.php';
-
-$sql = "SELECT * FROM devices";
-$result = mysqli_query($conn, $sql);
-
-// Because we want $devices to always start as an array, even if the database query fails or returns no results.
-// $devices = [];
-
-if ($result) {
-    // MYSQLI_ASSOC is the second argument of mysqli_fetch_all():
-    // Returns associative arrays, using column names as keys. Then access values using column names.
-    $devices = mysqli_fetch_all($result, MYSQLI_ASSOC);
-}
-?>
-
 <!DOCTYPE html>
 <html lang="en">
 
@@ -22,59 +6,68 @@ if ($result) {
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
-    <style>
-        body {
-            font-family: "Arial", "Helvetica Neue", sans-serif;
-        }
-    </style>
     <title>Devices</title>
 </head>
 
-<body class="min-h-screen bg-black text-white">
+<body class="min-h-screen bg-[#09090B] font-sans text-white">
 
-    <!-- Fixed Header -->
-    <header class="fixed top-0 z-50 w-full border-b border-zinc-800 bg-zinc-950 px-8 py-4">
-        <div class="mx-auto flex max-w-7xl items-center justify-between gap-8">
+    <?php
+        require_once __DIR__ . '/../config/database.php';
 
-            <!-- Platform Name -->
-            <h1 class="shrink-0 text-xl font-bold">IoT Monitoring Platform</h1>
+        $sql = "SELECT devices.*, locations.name AS location_name FROM devices JOIN locations ON locations.id = devices.location_id";
+        $result = mysqli_query($conn, $sql);
+        // Because we want $devices to always start as an array, even if the database query fails or returns no results.
+        // $devices = [];
+        // MYSQLI_ASSOC is the second argument of mysqli_fetch_all():
+        // Returns associative arrays, using column names as keys. Then access values using column names.
+        $devices = mysqli_fetch_all($result, MYSQLI_ASSOC);
+    ?>
 
-            <!-- Statistics -->
-            <div class="flex flex-1 items-center justify-evenly">
+    <!-- Header -->
+    <header class="fixed z-50 w-full bg-[#09090bde] pb-4 backdrop-blur-md">
 
-                <div class="rounded-lg border border-zinc-700 px-4 py-2">
-                    <p class="text-xs text-zinc-500">Total Devices</p>
-                    <p class="text-lg font-semibold">0</p>
-                </div>
+        <!-- Top Navigation -->
+        <div class="flex flex-wrap items-center justify-between gap-3 px-5 py-4 sm:px-6">
 
-                <div class="rounded-lg border border-zinc-700 px-4 py-2">
-                    <p class="text-xs text-zinc-500">Online</p>
-                    <p class="text-lg font-semibold">0</p>
-                </div>
+            <h1 class="shrink-0 text-xl font-bold">
+                <span class="text-red-500">IoT</span> Monitoring Platform
+            </h1>
 
-                <div class="rounded-lg border border-zinc-700 px-4 py-2">
-                    <p class="text-xs text-zinc-500">Offline</p>
-                    <p class="text-lg font-semibold">0</p>
-                </div>
-
-                <div class="rounded-lg border border-zinc-700 px-4 py-2">
-                    <p class="text-xs text-zinc-500">Maintenance</p>
-                    <p class="text-lg font-semibold">0</p>
-                </div>
-
-            </div>
-
-            <!-- Create Device -->
             <a href="create.php"
-                class="shrink-0 rounded-lg border border-zinc-600 bg-white px-4 py-2 text-sm font-medium text-black">
+                class="shrink-0 rounded-lg bg-white px-4 py-2 text-sm font-medium text-black">
                 + Create Device
             </a>
 
         </div>
+
+        <!-- KPIs -->
+        <section class="grid grid-cols-2 gap-4 px-5 sm:grid-cols-4">
+
+            <div class="h-fit rounded-xl bg-zinc-900 px-3 py-2">
+                <p class="text-xs text-zinc-500">Total Devices</p>
+                <p class="text-lg font-semibold">0</p>
+            </div>
+
+            <div class="h-fit rounded-xl bg-zinc-900 px-3 py-2">
+                <p class="text-xs text-zinc-500">Online</p>
+                <p class="text-lg font-semibold">0</p>
+            </div>
+
+            <div class="h-fit rounded-xl bg-zinc-900 px-3 py-2">
+                <p class="text-xs text-zinc-500">Offline</p>
+                <p class="text-lg font-semibold">0</p>
+            </div>
+
+            <div class="h-fit rounded-xl bg-zinc-900 px-3 py-2">
+                <p class="text-xs text-zinc-500">Maintenance</p>
+                <p class="text-lg font-semibold">0</p>
+            </div>
+
+        </section>
+
     </header>
 
-    <!-- Main Content -->
-    <main class="mx-auto max-w-7xl px-8 pb-10 pt-32">
+    <main class="mx-auto max-w-7xl px-5 pb-10 pt-40">
 
         <section>
 
@@ -82,73 +75,86 @@ if ($result) {
                 <h2 class="text-xl font-semibold">Devices List</h2>
             </div>
 
-            <div class="overflow-x-auto rounded-xl border border-zinc-800">
-                <table class="w-full text-left">
+            <!-- Devices Cards -->
+            <div class="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
 
-                    <thead class="bg-zinc-900 text-sm text-zinc-400">
-                        <tr>
-                            <th class="px-6 py-4">Serial Number</th>
-                            <th class="px-6 py-4">Name</th>
-                            <th class="px-6 py-4">Status</th>
-                            <th class="px-6 py-4">Location</th>
-                            <th class="px-6 py-4 text-center">Actions</th>
-                        </tr>
-                    </thead>
+                <?php
+                foreach ($devices as $device) {
+                ?>
 
-                    <tbody class="divide-y divide-zinc-800">
+                    <article class="h-[25rem] flex flex-col overflow-hidden rounded-xl bg-transparent shadow-[0_0_0_0_#27272a] duration-500 hover:bg-zinc-800 hover:shadow-[0_0_0_8px_#27272a]">
 
-                        <?php
-                        if (empty($devices)) {
-                            echo '<tr>
-                                    <td colspan="5" class="px-6 py-12 text-center text-zinc-500">
-                                        No devices found.
-                                    </td>
-                                  </tr>';
-                        } else {
-                            foreach ($devices as $device) {
-                        ?>
+                        <!-- Card Content -->
+                        <div class="flex flex-1 flex-col gap-3 p-3">
 
-                                <tr>
-                                    <td class="px-6 py-4 font-mono text-sm text-zinc-300">
-                                        <?= htmlspecialchars($device['serial_number']) ?>
-                                    </td>
+                            <div class="flex flex-col gap-2">
 
-                                    <td class="px-6 py-4 font-medium">
-                                        <?= htmlspecialchars($device['name']) ?>
-                                    </td>
+                                <small class="text-xs text-zinc-500">Device Name</small>
 
-                                    <td class="px-6 py-4 text-zinc-300">
-                                        <?= htmlspecialchars($device['status']) ?>
-                                    </td>
+                                <h3 class="text-lg font-semibold text-white">
+                                    <?= htmlspecialchars($device['name']) ?>
+                                </h3>
 
-                                    <td class="px-6 py-4 text-zinc-400">
-                                        Location #<?= htmlspecialchars($device['location_id']) ?>
-                                    </td>
+                            </div>
 
-                                    <td class="px-6 py-4">
-                                        <div class="flex items-center justify-center gap-3">
+                            <div class="flex flex-col gap-2">
 
-                                            <a href=""
-                                                class="flex h-9 w-9 items-center justify-center rounded-lg border border-zinc-700 bg-zinc-900 text-lg font-bold">
-                                                °°°
-                                            </a>
+                                <small class="text-sm italic text-zinc-400">
+                                    Serial Number
+                                </small>
 
-                                            <a href=""
-                                                class="flex h-9 w-9 items-center justify-center rounded-lg border border-zinc-700 bg-zinc-900 text-lg font-bold">
-                                                ⛌
-                                            </a>
+                                <p class="font-mono text-sm text-zinc-300">
+                                    <?= htmlspecialchars($device['serial_number']) ?>
+                                </p>
 
-                                        </div>
-                                    </td>
-                                </tr>
+                            </div>
 
-                        <?php
-                            }
-                        }
-                        ?>
+                            <div class="flex flex-col gap-2">
 
-                    </tbody>
-                </table>
+                                <small class="text-sm italic text-zinc-400">
+                                    Status
+                                </small>
+
+                                <span class="w-fit rounded-md bg-zinc-800 px-2 py-1 text-xs text-zinc-300">
+                                    <?= htmlspecialchars($device['status']) ?>
+                                </span>
+
+                            </div>
+
+                            <!-- Location -->
+                            <div class="flex flex-col gap-2">
+
+                                <small class="text-sm italic text-zinc-400">
+                                    Location
+                                </small>
+
+                                <p class="text-sm text-zinc-300">
+                                    <?= htmlspecialchars($device['location_name']) ?>
+                                </p>
+
+                            </div>
+
+                        </div>
+
+                        <!-- Actions -->
+                        <div class="flex h-fit items-center justify-start gap-2 border-t border-zinc-700 px-3">
+
+                            <a href=""
+                                class="py-2 text-sm text-zinc-200 underline hover:bg-zinc-700">
+                                Edit
+                            </a>
+
+                            <a href=""
+                                class="py-2 text-sm text-zinc-200 underline hover:bg-zinc-700">
+                                Delete
+                            </a>
+
+                        </div>
+
+                    </article>
+
+                <?php } ;?>
+
             </div>
 
         </section>
