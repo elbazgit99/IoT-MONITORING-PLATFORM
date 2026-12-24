@@ -14,6 +14,7 @@ CREATE TABLE devices (
   ),
   location_id INT NOT NULL,
   FOREIGN KEY (location_id) REFERENCES locations(id)
+  ON DELETE CASCADE
 );
 
 CREATE TABLE sensors (

@@ -1,21 +1,10 @@
-<!DOCTYPE html>
-<html lang="en">
-
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
-    <title>CREATE DEVICE</title>
-</head>
-
-<body class="min-h-screen bg-[#09090B] font-sans text-white">
-
 <?php
+//rememeber seassion always needs to start before any output or any HTML
 session_start();
-
 require_once __DIR__ . '/../config/database.php';
-require_once __DIR__ . '/read.php';
-
+require_once __DIR__ . '/formValidation.php';
+// REMEMBER i just removed read.php here because it sends HTML so it is causing header error
+// The error means $devices is being used in read.php before it has been defined or retrieved from the database.
 // Form validation
 // ERROR MESSAGE HOLDERS
 $serial_numberErr = $nameErr = $statusErr = $locationErr = "";
@@ -23,7 +12,7 @@ $serial_numberErr = $nameErr = $statusErr = $locationErr = "";
 // Value holders
 // To store the submitted values when they pass validation.
 $serial_numberValue = $nameValue = $statusValue = $locationValue = "";
-
+//This prevents PHP from trying to validate or insert data when the user is simply opening the page.
 if ($_SERVER["REQUEST_METHOD"] == "POST") {
 
     if (empty(trim($_POST["serial_number"] ?? ""))) {
@@ -49,15 +38,58 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
     } else {
         $locationValue = $_POST["location"];
     }
+    if(formValidation(
+      $serial_numberErr,
+      $nameErr,
+      $statusErr,
+      $locationErr
+    )){
+      
+    // SQL query template
+    $sql = "INSERT INTO devices (serial_number, name, status, location_id) VALUES (? ,? ,? ,? )";
+    // Prepare the SQL query template with the conn for db
+
+    if ($stmt = $conn->prepare($sql)) {
+        // Bind parameters
+        $stmt->bind_param(
+            "sssi",
+            $serial_numberValue,
+            $nameValue,
+            $statusValue,
+            $locationValue
+        );
+        // Set parameters and execute
+        if ($stmt->execute()) {
+            $_SESSION['addSuccessMsg'] = "Device added successfully";
+        } else {
+            $_SESSION['addFailedMsg'] = "Added falied : " . $stmt->error;
+        }
+        $stmt->close();
+    } else {
+        $_SESSION["prepareError"] = $conn->error;
+        $conn->close();
+    }
+    // Location is a predefined HTTP response header.
+    //header() must execute before any output.
+    header("Location:/read.php");
+    exit();
+
+    // this holds the current page path
+    // header("Location: " . $_SERVER['PHP_SELF']);
+
+    }
 
 };
-
-// $serial_number = mysqli_real_escape_string($conn, $_POST['Serial_number']);
-// $name = mysqli_real_escape_string($conn, $_POST['name']);
-// $status = mysqli_real_escape_string($conn, $_POST['status']);
-// $location = mysqli_real_escape_string($conn, $_POST['location']);
-
 ?>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+    <title>CREATE DEVICE</title>
+</head>
+<body class="min-h-screen bg-[#09090B] font-sans text-white">
 
 <!-- Create Device Section -->
 <main class="flex min-h-screen items-center justify-center px-5 py-10">
@@ -70,26 +102,20 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
 
             <!-- Form Header -->
             <div class="flex flex-col gap-1">
-                <h2 class="text-2xl font-bold text-white">
-                    Create Device
-                </h2>
+                <h2 class="text-2xl font-bold text-white"> Create Device </h2>
 
-                <small class="text-sm text-red-400">
-                    * Required field
-                </small>
+                <small class="text-sm text-red-400">* Required field</small>
             </div>
 
             <!-- Serial Number -->
             <label class="flex flex-col gap-2 text-sm font-medium text-zinc-300">
                 Serial number
 
-                <small class="text-sm text-red-400">
-                    *<?= $serial_numberErr; ?>
-                </small>
+                <small class="text-sm text-red-400">*<?= $serial_numberErr; ?></small>
 
                 <input id="titleInpt" type="text" name="serial_number"
                     value="<?= htmlspecialchars($serial_numberValue); ?>"
-                    class="w-full rounded-lg border border-zinc-700 bg-zinc-800 px-4 py-3 text-white outline-none duration-300 placeholder:text-zinc-500 focus:border-zinc-500"
+                    class="w-full rounded-full border border-zinc-700 bg-zinc-800 px-4 py-3 text-white outline-none duration-300 placeholder:text-zinc-500 focus:border-zinc-500"
                     placeholder="Enter serial number...">
             </label>
 
@@ -97,13 +123,11 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
             <label class="flex flex-col gap-2 text-sm font-medium text-zinc-300">
                 Name
 
-                <small class="text-sm text-red-400">
-                    *<?= $nameErr; ?>
-                </small>
+                <small class="text-sm text-red-400">*<?= $nameErr; ?></small>
 
                 <input id="descriptionInpt" type="text" name="name"
                     value="<?= htmlspecialchars($nameValue) ?>"
-                    class="w-full rounded-lg border border-zinc-700 bg-zinc-800 px-4 py-3 text-white outline-none duration-300 placeholder:text-zinc-500 focus:border-zinc-500"
+                    class="w-full rounded-full border border-zinc-700 bg-zinc-800 px-4 py-3 text-white outline-none duration-300 placeholder:text-zinc-500 focus:border-zinc-500"
                     placeholder="Enter device name...">
             </label>
 
@@ -111,10 +135,7 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
             <fieldset id="ticketDetails"
                 class="flex flex-col gap-4 rounded-lg border border-zinc-700 p-4">
 
-                <legend id="detailsLegend"
-                    class="px-2 text-sm font-semibold text-zinc-300">
-                    Device Details
-                </legend>
+                <legend id="detailsLegend" class="px-2 text-sm font-semibold text-zinc-300"> Device Details </legend>
 
                 <div id="detailsRow" class="flex flex-col gap-4">
 
@@ -128,7 +149,7 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
                             </small>
 
                             <select id="statusSelection" name="status"
-                                class="w-full rounded-lg border border-zinc-700 bg-zinc-800 px-4 py-3 text-white outline-none duration-300 focus:border-zinc-500">
+                                class="w-full rounded-full border border-zinc-700 bg-zinc-800 px-4 py-3 text-white outline-none duration-300 focus:border-zinc-500">
 
                                 <option value="" selected disabled>Status ...</option>
                                 <option value="online">online</option>
@@ -145,12 +166,9 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
 
                             Location
 
-                            <small class="text-sm text-red-400">
-                                *<?= $locationErr; ?>
-                            </small>
-
+                            <small class="text-sm text-red-400">*<?= $locationErr; ?> </small>
                             <select name="location"
-                                class="w-full rounded-lg border border-zinc-700 bg-zinc-800 px-4 py-3 text-white outline-none duration-300 focus:border-zinc-500">
+                                class="w-full rounded-full border border-zinc-700 bg-zinc-800 px-4 py-3 text-white outline-none duration-300 focus:border-zinc-500">
 
                                 <option value="" selected disabled>Select location...</option>
                                 <option value="1">YouCode Yousoufia</option>
@@ -166,14 +184,13 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
 
             <!-- Buttons -->
             <span id="modalBtnsSpn" class="flex flex-col gap-3">
-
-                <button id="addBtn" type="submit"
-                    class="w-full rounded-lg bg-white px-4 py-3 font-semibold text-black duration-300 hover:bg-zinc-300 active:scale-[0.98]">
+                <button  type="submit"
+                    class="w-full rounded-full bg-white px-4 py-3 font-semibold text-black duration-300 hover:bg-zinc-300 active:scale-[0.98]">
                     Add
                 </button>
 
                 <a id="HiddBtn" href="./read.php"
-                    class="w-full rounded-lg bg-zinc-800 px-4 py-3 text-center font-semibold text-zinc-200 duration-300 hover:bg-zinc-700 active:scale-[0.98]">
+                    class="w-full rounded-full bg-zinc-800 px-4 py-3 text-center font-semibold text-zinc-200 duration-300 hover:bg-zinc-700 active:scale-[0.98]">
                     Hide
                 </a>
 
@@ -184,57 +201,5 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
     </section>
 
 </main>
-
-<?php
-
-// $serialNumberValue = $_POST['serial_number'];
-// $nameValue = $_POST['name'];
-// $statusValue = $_POST['status'];
-// $locationValue = $_POST['location'];
-
-// SQL query template
-$sql = "INSERT INTO devices (serial_number, name, status, location_id) VALUES (? ,? ,? ,? )";
-
-// Prepare the SQL query template with the conn for db
-// function createData(){
-
-// }
-
-if ($stmt = $conn->prepare($sql)) {
-
-    // Bind parameters
-    $stmt->bind_param(
-        "sssi",
-        $serial_numberValue,
-        $nameValue,
-        $statusValue,
-        $locationValue
-    );
-
-    // Set parameters and execute
-    if ($stmt->execute()) {
-        $_SESSION['addSuccessMsg'] = "Device added successfully";
-    } else {
-        $_SESSION['addFailedMsg'] = "Added falied : " . $stmt->error;
-    }
-
-    $stmt->close();
-
-} else {
-
-    $_SESSION["prepareError"] = $conn->error;
-    $conn->close();
-
-}
-
-// Location is a predefined HTTP response header.
-header("Location: /read.php");
-exit();
-
-// this holds the current page path
-// header("Location: " . $_SERVER['PHP_SELF']);
-
-?>
-
 </body>
 </html>

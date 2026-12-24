@@ -37,10 +37,10 @@ services:
     image: mysql:8.4
     environment:
       # Identifiants de dÃ©veloppement uniquement
-      MYSQL_ROOT_PASSWORD: root_password
-      MYSQL_DATABASE: iot_platform
-      MYSQL_USER: iot_user
-      MYSQL_PASSWORD: iot_password
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD}
+      MYSQL_DATABASE: ${MYSQL_DATABASE}
+      MYSQL_USER: ${MYSQL_USER}
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD}
     ports:
       - "3307:3306" # accÃ¨s depuis votre machine (Workbench, DBeaver...)
     volumes:

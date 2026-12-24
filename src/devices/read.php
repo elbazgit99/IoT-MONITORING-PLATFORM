@@ -1,4 +1,11 @@
-
+<?php
+    //remember that you separate that php files because of the header redirect error when i want to create device and the read contains HTML
+    //But HTTP headers must be sent before HTML output.
+    require_once  __DIR__ . '/../config/database.php';
+    require_once __DIR__ .  '/deviceQuery.php';
+    // require_once : It prevents accidentally including the same file multiple times.
+    // __DIR__ gives you the absolute path of the current PHP file's directory.
+?>
 <!DOCTYPE html>
 <html lang="en">
 
@@ -11,19 +18,10 @@
 
 <body class="min-h-screen bg-[#09090B] font-sans text-white">
 
-    <?php
-        require_once __DIR__ . '/../config/database.php';
-
-        $sql = "SELECT devices.*, locations.name AS location_name FROM devices JOIN locations ON locations.id = devices.location_id";
-        $result = mysqli_query($conn, $sql);
-        // Because we want $devices to always start as an array, even if the database query fails or returns no results.
-        // $devices = [];
-        // MYSQLI_ASSOC is the second argument of mysqli_fetch_all():
-        // Returns associative arrays, using column names as keys. Then access values using column names.
-        $devices = mysqli_fetch_all($result, MYSQLI_ASSOC);
-    ?>
 
     <!-- Header -->
+    
+
     <header class="fixed z-50 w-full bg-[#09090bde] pb-4 backdrop-blur-md">
 
         <!-- Top Navigation -->
@@ -33,14 +31,54 @@
                 <span class="text-red-500">IoT</span> Monitoring Platform
             </h1>
 
-            <a href="create.php"
-                class="shrink-0 rounded-lg bg-white px-4 py-2 text-sm font-medium text-black">
+            <a href="./create.php"
+                class="shrink-0 rounded-full bg-white px-4 py-2 text-sm font-medium text-black">
                 + Create Device
             </a>
 
         </div>
 
-        <!-- KPIs -->
+        <!-- Search and Filters -->
+        <section class="flex flex-col gap-3 px-5 pb-4 sm:flex-row sm:px-6">
+
+            <!-- Search by Device Name -->
+            <input
+                type="text"
+                id="deviceSearch"
+                placeholder="Search devices by name..."
+                class="w-full rounded-lg border border-zinc-700 bg-zinc-900 px-4 py-2 text-sm text-white outline-none placeholder:text-zinc-500 focus:border-zinc-500"
+            >
+
+            <!-- Filter by Location -->
+            <select
+                id="locationFilter"
+                class="w-full rounded-lg border border-zinc-700 bg-zinc-900 px-4 py-2 text-sm text-white outline-none sm:w-48"
+            >
+                <option value="">All Locations</option>
+
+                <?php foreach ($locations as $location) { ?>
+
+                    <option value="<?= htmlspecialchars($location['location_name']) ?>">
+                        <?= htmlspecialchars($location['location_name']) ?>
+                    </option>
+
+                <?php } ?>
+
+            </select>
+
+            <!-- Filter by Status -->
+            <select
+                id="statusFilter"
+                class="w-full rounded-lg border border-zinc-700 bg-zinc-900 px-4 py-2 text-sm text-white outline-none sm:w-48"
+            >
+                <option value="">All Statuses</option>
+                <option value="online">Online</option>
+                <option value="offline">Offline</option>
+                <option value="under maintenance">Maintenance</option>
+            </select>
+
+        </section>
+
         <section class="grid grid-cols-2 gap-4 px-5 sm:grid-cols-4">
 
             <div class="h-fit rounded-xl bg-zinc-900 px-3 py-2">
@@ -67,6 +105,7 @@
 
     </header>
 
+
     <main class="mx-auto max-w-7xl px-5 pb-10 pt-40">
 
         <section>
@@ -78,9 +117,7 @@
             <!-- Devices Cards -->
             <div class="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
 
-                <?php
-                foreach ($devices as $device) {
-                ?>
+                
 
                     <article class="h-[25rem] flex flex-col overflow-hidden rounded-xl bg-transparent shadow-[0_0_0_0_#27272a] duration-500 hover:bg-zinc-800 hover:shadow-[0_0_0_8px_#27272a]">
 
@@ -90,7 +127,7 @@
                             <div class="flex flex-col gap-2">
 
                                 <small class="text-xs text-zinc-500">Device Name</small>
-
+                                <?php foreach($devices as $device){ ?>
                                 <h3 class="text-lg font-semibold text-white">
                                     <?= htmlspecialchars($device['name']) ?>
                                 </h3>
@@ -139,15 +176,15 @@
                         <!-- Actions -->
                         <div class="flex h-fit items-center justify-start gap-2 border-t border-zinc-700 px-3">
 
-                            <a href=""
+                            <button
                                 class="py-2 text-sm text-zinc-200 underline hover:bg-zinc-700">
                                 Edit
-                            </a>
+                            </button>
 
-                            <a href=""
-                                class="py-2 text-sm text-zinc-200 underline hover:bg-zinc-700">
+                            <button
+                                class="py-2 text-sm text-red-500 underline hover:bg-zinc-700">
                                 Delete
-                            </a>
+                            </button>
 
                         </div>
 
