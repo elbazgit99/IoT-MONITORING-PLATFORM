@@ -77,6 +77,9 @@ SELECT sensors.name AS SENSOR_NAME, AVG(measurements.value) as AVERAGE_MEASUREME
 sensors.id = measurements.sensor_id GROUP BY sensors.id , sensors.name;
 
 
+SELECT sensors.name AS SENSOR_NAME, AVG(measurements.value) as AVERAGE_MEASUREMENTS FROM sensors JOIN measurements ON sensors.id =
+measurements.sensor_id GROUP BY sensors.id, sensors.name
+
 -- 6. Identify the sensor that recorded the highest measurement value.? using subquery
 select sensors.name as SENSOR_NAME , measurements.value as HIGHEST_VALUE FROM sensors JOIN measurements ON
 sensors.id = measurements.sensor_id WHERE measurements.value = (SELECT MAX(value) FROM measurements);

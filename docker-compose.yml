@@ -1,31 +1,58 @@
+# IoT Monitoring Platform (2/2) : CRUD
+# Lancer   : docker compose up -d --build
+# ArrÃªter  : docker compose down
+# RÃ©initialiser la base (supprime les donnÃ©es) : docker compose down -v
+# Application : http://localhost:8081
+
 services:
+  # Serveur web : reÃ§oit les requÃªtes et transmet les fichiers .php au service php
+  nginx:
+    image: nginx:stable-alpine
+    ports:
+      - "8081:80"
+    volumes:
+      - ./src:/var/www/html:ro
+      - ./docker/nginx/default.conf:/etc/nginx/conf.d/default.conf:ro
+    depends_on:
+      - php
+
+  # PHP-FPM avec l'extension mysqli (installÃ©e dans docker/php/Dockerfile)
   php:
-    image: my-php-app:8.4
-    container_name: php-app
+    build:
+      context: . # racine du projet, pour que le Dockerfile puisse voir src/
+      dockerfile: docker/php/Dockerfile
     volumes:
       - ./src:/var/www/html
     environment:
-      DB_HOST: iot
-      DB_PORT: 3306
-      DB_DATABASE: iot
-      DB_USERNAME: ${DB_USERNAME}
+      DB_HOST: ${DB_HOST} # nom du service MySQL, pas "localhost"
+      DB_NAME: ${DB_NAME}
+      DB_USER: ${DB_USER}
       DB_PASSWORD: ${DB_PASSWORD}
-    networks:
-      - php-dev-network
-
-  nginx:
-    image: nginx:alpine
-    container_name: nginx-server
-    ports:
-      - "8080:80"
-    volumes:
-      - ./src:/var/www/html:ro
-      - ./nginx/default.conf:/etc/nginx/conf.d/default.conf:ro
     depends_on:
-      - php
-    networks:
-      - php-dev-network
+      database:
+        condition: service_healthy
 
-networks:
-  php-dev-network:
-    external: true
+  # Base de donnÃ©es MySQL
+  database:
+    image: mysql:8.4
+    environment:
+      # Identifiants de dÃ©veloppement uniquement
+      MYSQL_ROOT_PASSWORD: root_password
+      MYSQL_DATABASE: iot_platform
+      MYSQL_USER: iot_user
+      MYSQL_PASSWORD: iot_password
+    ports:
+      - "3307:3306" # accÃ¨s depuis votre machine (Workbench, DBeaver...)
+    volumes:
+      - db_data:/var/lib/mysql
+      # ExÃ©cutÃ© seulement au premier dÃ©marrage, quand le volume est vide
+      - ./database/init.sql:/docker-entrypoint-initdb.d/init.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "mysqladmin ping -h 127.0.0.1 -u$$MYSQL_USER -p$$MYSQL_PASSWORD --silent"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+      start_period: 20s
+
+volumes:
+  db_data:
