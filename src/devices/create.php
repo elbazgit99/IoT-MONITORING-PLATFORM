@@ -62,7 +62,7 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
     class="flex w-full max-w-md flex-col gap-5 rounded-xl border border-zinc-700 bg-zinc-900 p-6 text-zinc-100 shadow-2xl">
 
     <span>
-      <h2  class="text-2xl font-bold text-white inline-block mr-auto">
+      <h2  class="text-2xl font-bold text-white inline-block">
         Create Device
       </h2>
       <small class="msg text-sm text-red-500">* Required field</small>
@@ -137,16 +137,16 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
         class="w-full rounded-lg bg-black px-4 py-3 font-semibold text-white transition hover:bg-zinc-800 active:scale-[0.98]">
         Add
       </button>
-
-      <button id="HiddBtn" type="button"
+      <a ></a>
+      <a id="HiddBtn" href="./read.php"
         class="w-full rounded-lg bg-zinc-700 px-4 py-3 font-semibold text-zinc-200 transition hover:bg-zinc-500 active:scale-[0.98]">
-        Hide
-      </button>
-      <script>
+        Hide 
+      </a>
+      <!-- <script>
         const hideBtn = document.getElementById('HiddBtn').addEventListener('click',() => {
           ticketModal.style.display = "none"
         })
-      </script>
+      </script> -->
 
     </span>
 
@@ -160,17 +160,32 @@ $locationValue = $_POST['location'];
 // SQL query template
 $sql = "INSERT INTO devices (serial_number, name, status, location_id) VALUES (? ,? ,? ,? )";
 // Prepare the SQL query template with the conn for db
+// function createData(){
+  
+// }
 if ($stmt = $conn->prepare($sql)) {
-   // Bind parameters
-   $stmt->bind_param("sssi", $serialNumberValue, $nameValue, $statusValue, $locationValue);
+  // Bind parameters
+   $stmt->bind_param("sssi", 
+   $serialNumberValue,
+   $nameValue, 
+   $statusValue, 
+   $locationValue);
    // Set parameters and execute
-   $stmt->execute();
-
+   if($stmt->execute()){
+    $_SESSION['addSuccessMsg'] = "Device added successfully";
+   }else {
+    $_SESSION['addFailedMsg'] = "Added falied : ". $stmt->error;
+   }
+  $stmt->close();
 }else {
-  echo "Error:" . $sql . "<br>" . $conn->error;
+  $_SESSION["prepareError"] = $conn->error;
+  $conn->close();
 }
-// $stmt->close();
-// $conn->close();
+//Location  is a predefined HTTP response header.
+header("Location: ". $_SERVER['PHP_SELF']);
+exit();
+//this holds the current page path
+// header("Location: " . $_SERVER['PHP_SELF']);
 ?>
 </body>
 </html>
