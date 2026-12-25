@@ -2,6 +2,7 @@
 //rememeber seassion always needs to start before any output or any HTML
 session_start();
 require_once __DIR__ . '/../config/database.php';
+require_once __DIR__ . '/deviceQuery.php';
 require_once __DIR__ . '/formValidation.php';
 // REMEMBER i just removed read.php here because it sends HTML so it is causing header error
 // The error means $devices is being used in read.php before it has been defined or retrieved from the database.
@@ -38,7 +39,7 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
     } else {
         $locationValue = $_POST["location"];
     }
-    if(formValidation(
+    if(errorValidator(
       $serial_numberErr,
       $nameErr,
       $statusErr,
@@ -61,18 +62,18 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
         // Set parameters and execute
         if ($stmt->execute()) {
             $_SESSION['addSuccessMsg'] = "Device added successfully";
+            $stmt->close();
+            header("Location:read.php");
+            exit();
         } else {
             $_SESSION['addFailedMsg'] = "Added falied : " . $stmt->error;
         }
-        $stmt->close();
     } else {
         $_SESSION["prepareError"] = $conn->error;
         $conn->close();
     }
     // Location is a predefined HTTP response header.
     //header() must execute before any output.
-    header("Location:/read.php");
-    exit();
 
     // this holds the current page path
     // header("Location: " . $_SERVER['PHP_SELF']);
@@ -97,9 +98,9 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
     <section id="ticketModal"
         class="w-full max-w-md">
 
-        <form id="creatCardForm" action="" method="post"
+        <form id="creatCardForm"  method="POST" action="create.php"
             class="flex flex-col gap-5 rounded-xl border border-zinc-800 bg-zinc-900 p-6 shadow-[0_0_0_0_#27272a] duration-500 hover:shadow-[0_0_0_8px_#27272a]">
-
+            <input type="hidden" id="">
             <!-- Form Header -->
             <div class="flex flex-col gap-1">
                 <h2 class="text-2xl font-bold text-white"> Create Device </h2>

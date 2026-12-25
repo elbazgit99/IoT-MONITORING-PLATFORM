@@ -64,8 +64,8 @@ INSERT INTO devices (serial_number, name, status, location_id) VALUES
 ('SN-00003', 'Air monitor',     'under maintenance', 1),
 ('SN-00004', 'Power meter',     'online',            1),
 ('SN-00005', 'Cooler',          'online',            2),
-('SN-00006', 'Router',          'offline',           2);
-INSERT INTO devices (serial_number,name,status,location_id) VALUES ('SN-00007','Weather station','online',3);
+('SN-00006', 'Router',          'offline',           2),
+('SN-00007','Weather station','online',              3);
 
 INSERT INTO sensors (id, name, type, unit, device_serial) VALUES
 (1, 'Outdoor temperature', 'temperature', '°C',  'SN-00001'),
@@ -105,6 +105,3 @@ INSERT INTO deviceGrups (id, device_serial, group_id) VALUES
 (4, 'SN-00005', 1),
 (5, 'SN-00004', 2),
 (6, 'SN-00005', 2);
-
-
-

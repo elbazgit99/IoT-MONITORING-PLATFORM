@@ -1,12 +1,14 @@
 <?php
+    session_start();
     // We separated these PHP files because read.php contains HTML.
     // HTTP headers must be sent before HTML output, especially when using header() for redirects.
-
     require_once __DIR__ . '/../config/database.php';
-
     // require_once prevents accidentally including the same file multiple times.
     // __DIR__ gives you the absolute path of the current PHP file's directory.
     require_once __DIR__ . '/deviceQuery.php';
+    require_once __DIR__ . '/../config/session.php';
+
+    getSessionMsg('SUCCESS_DELETION');
 ?>
 <!DOCTYPE html>
 <html lang="en">
@@ -21,7 +23,6 @@
 <body class="min-h-screen bg-[#09090B] font-sans text-white">
 
     <!-- Header -->
-
     <header class="fixed top-0 left-0 z-50 w-full bg-[#09090bde] px-4 pb-5 backdrop-blur-md">
         <div class="w-full"></div>
 
@@ -49,7 +50,7 @@
                             <option value="<?= htmlspecialchars($location['location_name']) ?>">
                                 <?= htmlspecialchars($location['location_name']) ?>
                             </option>
-                        <?php } ?>
+                        <?php }; ?>
                     </select>
 
                     <select
@@ -57,9 +58,11 @@
                         class="rounded-full border border-zinc-700 bg-[#09090B] px-4 py-2 text-sm text-white outline-none focus:border-white"
                     >
                         <option value="">All statuses</option>
-                        <option value="online">Online</option>
-                        <option value="offline">Offline</option>
-                        <option value="under maintenance">Under maintenance</option>
+                        <?php foreach($locations as $status){ ?>
+                        <option value="<?= htmlspecialchars($status['device_status']) ?>">
+                            <?= htmlspecialchars($status['device_status']) ?>
+                        </option>
+                        <?php }; ?>
                     </select>
 
                 </div>
@@ -69,7 +72,7 @@
                     href="./create.php"
                     class="rounded-full border border-white px-5 py-2 text-sm font-medium text-white duration-300 hover:bg-white hover:text-black"
                 >
-                    Create Device
+                    + Add Device
                 </a>
 
             </div>
@@ -123,9 +126,6 @@
 
                     <article
                         class="device-card flex min-h-[25rem] flex-col overflow-hidden rounded-xl bg-transparent shadow-[0_0_0_0_#27272a] duration-500 hover:bg-zinc-800 hover:shadow-[0_0_0_8px_#27272a]"
-                        data-name="<?= htmlspecialchars(strtolower($device['name'])) ?>"
-                        data-location="<?= htmlspecialchars($device['location_name']) ?>"
-                        data-status="<?= htmlspecialchars($device['status']) ?>"
                     >
 
                         <!-- Card Content -->
@@ -149,7 +149,7 @@
                                 </small>
 
                                 <p class="font-mono text-sm text-zinc-300">
-                                    <?= htmlspecialchars($device['serial_number']) ?>
+                                    <?= htmlspecialchars($device['serial_number']); ?>
                                 </p>
                             </div>
 
@@ -159,8 +159,8 @@
                                     Status
                                 </small>
 
-                                <span class="w-fit rounded-md bg-zinc-800 px-3 py-1.5 text-sm text-zinc-300">
-                                    <?= htmlspecialchars($device['status']) ?>
+                                <span class="w-fit rounded-full bg-zinc-800 px-3 py-1.5 text-sm text-zinc-300">
+                                    <?= htmlspecialchars($device['status']); ?>
                                 </span>
                             </div>
 
@@ -171,7 +171,7 @@
                                 </small>
 
                                 <p class="text-sm text-zinc-300">
-                                    <?= htmlspecialchars($device['location_name']) ?>
+                                    <?= htmlspecialchars($device['location_name']); ?>
                                 </p>
                             </div>
 
@@ -183,16 +183,19 @@
                             <button class="text-sm text-zinc-200 underline duration-300 hover:text-white">
                                 Edit
                             </button>
-
-                            <button class="text-sm text-red-500 underline duration-300 hover:text-red-400">
-                                Delete
-                            </button>
+                            <form action="delete.php" method="POST">
+                                <input type="hidden" name="deleted_serial_number" value="<?= htmlspecialchars($device['serial_number']) ?>">
+                                <button 
+                                class="text-sm text-red-500 underline duration-300 hover:text-red-400">
+                                    Delete
+                                </button>
+                            </form>
 
                         </div>
 
                     </article>
 
-                <?php } ?>
+                <?php }; ?>
 
             </div>
 
