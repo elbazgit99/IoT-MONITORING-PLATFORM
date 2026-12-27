@@ -2,8 +2,8 @@
 //rememeber seassion always needs to start before any output or any HTML
 session_start();
 require_once __DIR__ . '/../config/database.php';
-require_once __DIR__ . '/deviceQuery.php';
-require_once __DIR__ . '/formValidation.php';
+require_once __DIR__ . '/deviceQuereis.php';
+require_once __DIR__ . '/../validator/formValidation.php';
 // REMEMBER i just removed read.php here because it sends HTML so it is causing header error
 // The error means $devices is being used in read.php before it has been defined or retrieved from the database.
 // Form validation
@@ -93,66 +93,64 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
 <body class="min-h-screen bg-[#09090B] font-sans text-white">
 
 <!-- Create Device Section -->
-<main class="flex min-h-screen items-center justify-center px-5 py-10">
+<main class="flex min-h-screen items-center justify-center px-5 py-5">
 
     <section id="ticketModal"
         class="w-full max-w-md">
 
-        <form id="creatCardForm"  method="POST" action="create.php"
-            class="flex flex-col gap-5 rounded-xl border border-zinc-800 bg-zinc-900 p-6 shadow-[0_0_0_0_#27272a] duration-500 hover:shadow-[0_0_0_8px_#27272a]">
+        <form id="creatCardForm" method="POST" action="create.php"
+            class="flex flex-col gap-3 rounded-xl border border-zinc-800 bg-zinc-900 p-4 shadow-[0_0_0_0_#27272a] duration-500 hover:shadow-[0_0_0_8px_#27272a]">
             <input type="hidden" id="">
             <!-- Form Header -->
-            <div class="flex flex-col gap-1">
-                <h2 class="text-2xl font-bold text-white"> Create Device </h2>
+            <div class="flex flex-col gap-0.5">
+                <h2 class="text-xl font-bold text-white"> Create Device </h2>
 
-                <small class="text-sm text-red-400">* Required field</small>
+                <small class="text-xs text-red-400">* Required field</small>
             </div>
 
             <!-- Serial Number -->
-            <label class="flex flex-col gap-2 text-sm font-medium text-zinc-300">
+            <label class="flex flex-col gap-1 text-sm font-medium text-zinc-300">
                 Serial number
 
-                <small class="text-sm text-red-400">*<?= $serial_numberErr; ?></small>
+                <small class="text-xs text-red-400">*<?= $serial_numberErr; ?></small>
 
                 <input id="titleInpt" type="text" name="serial_number"
                     value="<?= htmlspecialchars($serial_numberValue); ?>"
-                    class="w-full rounded-full border border-zinc-700 bg-zinc-800 px-4 py-3 text-white outline-none duration-300 placeholder:text-zinc-500 focus:border-zinc-500"
+                    class="w-full rounded-full border border-zinc-700 bg-zinc-800 px-4 py-2 text-white outline-none duration-300 placeholder:text-zinc-500 focus:border-zinc-500"
                     placeholder="Enter serial number...">
             </label>
 
             <!-- Device Name -->
-            <label class="flex flex-col gap-2 text-sm font-medium text-zinc-300">
+            <label class="flex flex-col gap-1 text-sm font-medium text-zinc-300">
                 Name
 
-                <small class="text-sm text-red-400">*<?= $nameErr; ?></small>
+                <small class="text-xs text-red-400">*<?= $nameErr; ?></small>
 
                 <input id="descriptionInpt" type="text" name="name"
                     value="<?= htmlspecialchars($nameValue) ?>"
-                    class="w-full rounded-full border border-zinc-700 bg-zinc-800 px-4 py-3 text-white outline-none duration-300 placeholder:text-zinc-500 focus:border-zinc-500"
+                    class="w-full rounded-full border border-zinc-700 bg-zinc-800 px-4 py-2 text-white outline-none duration-300 placeholder:text-zinc-500 focus:border-zinc-500"
                     placeholder="Enter device name...">
             </label>
 
             <!-- Device Details -->
             <fieldset id="ticketDetails"
-                class="flex flex-col gap-4 rounded-lg border border-zinc-700 p-4">
+                class="flex flex-col gap-3 rounded-lg border border-zinc-700 p-3">
 
-                <legend id="detailsLegend" class="px-2 text-sm font-semibold text-zinc-300"> Device Details </legend>
+                <legend id="detailsLegend" class="px-2 text-xs font-semibold text-zinc-300"> Device Details </legend>
 
-                <div id="detailsRow" class="flex flex-col gap-4">
+                <div id="detailsRow" class="flex flex-col gap-3">
 
                     <!-- Status -->
                     <div>
-                        <label class="flex flex-col gap-2 text-sm font-medium text-zinc-300">
+                        <label class="flex flex-col gap-1 text-sm font-medium text-zinc-300">
                             Status
 
-                            <small class="text-sm text-red-400">
-                                *<?= $statusErr; ?>
-                            </small>
-
+                            <small class="text-xs text-red-400">*<?= $statusErr; ?></small>
                             <select id="statusSelection" name="status"
-                                class="w-full rounded-full border border-zinc-700 bg-zinc-800 px-4 py-3 text-white outline-none duration-300 focus:border-zinc-500">
+                                class="w-full rounded-full border border-zinc-700 bg-zinc-800 px-4 py-2 text-sm text-white outline-none duration-300 focus:border-zinc-500
+                                [&:has(option:checked:disabled)]:text-gray-500">
 
-                                <option value="" selected disabled>Status ...</option>
+                                <option value="" selected disabled>Select status ...</option>
                                 <option value="online">online</option>
                                 <option value="offline">offline</option>
                                 <option value="under maintenance">under maintenance</option>
@@ -163,15 +161,15 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
 
                     <!-- Location -->
                     <div>
-                        <label class="flex flex-col gap-2 text-sm font-medium text-zinc-300">
+                        <label class="flex flex-col gap-1 text-sm font-medium text-zinc-300">
 
                             Location
 
-                            <small class="text-sm text-red-400">*<?= $locationErr; ?> </small>
+                            <small class="text-xs text-red-400">*<?= $locationErr; ?> </small>
                             <select name="location"
-                                class="w-full rounded-full border border-zinc-700 bg-zinc-800 px-4 py-3 text-white outline-none duration-300 focus:border-zinc-500">
-
-                                <option value="" selected disabled>Select location...</option>
+                                class="w-full rounded-full border border-zinc-700 bg-zinc-800 px-4 py-2 text-sm text-white outline-none duration-300 focus:border-zinc-500 
+                                 [&:has(option:checked:disabled)]:text-gray-500">
+                                <option value="" class="text-zinc-400" selected disabled>Select location...</option>
                                 <option value="1">YouCode Yousoufia</option>
                                 <option value="2">YouCode Safi</option>
                                 <option value="3">YouCode Nador</option>
@@ -184,14 +182,14 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
             </fieldset>
 
             <!-- Buttons -->
-            <span id="modalBtnsSpn" class="flex flex-col gap-3">
-                <button  type="submit"
-                    class="w-full rounded-full bg-white px-4 py-3 font-semibold text-black duration-300 hover:bg-zinc-300 active:scale-[0.98]">
+            <span id="modalBtnsSpn" class="flex flex-col gap-2">
+                <button type="submit"
+                    class="w-full rounded-full bg-white/80 px-4 py-2.5 text-sm font-semibold text-black duration-300 hover:bg-zinc-300 active:scale-[0.98]">
                     Add
                 </button>
 
                 <a id="HiddBtn" href="./read.php"
-                    class="w-full rounded-full bg-zinc-800 px-4 py-3 text-center font-semibold text-zinc-200 duration-300 hover:bg-zinc-700 active:scale-[0.98]">
+                    class="w-full rounded-full bg-zinc-800 px-4 py-2.5 text-center text-sm font-semibold text-zinc-200 duration-300 hover:bg-zinc-700 active:scale-[0.98]">
                     Hide
                 </a>
 

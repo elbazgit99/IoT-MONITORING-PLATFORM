@@ -180,13 +180,14 @@
                         <!-- Actions -->
                         <div class="flex items-center gap-4 border-t border-zinc-700 px-5 py-3">
 
-                            <button class="text-sm text-zinc-200 underline duration-300 hover:text-white">
+                            <a href="edit.php"
+                            class="text-sm text-zinc-200 underline duration-300 hover:text-white cursor-pointer">
                                 Edit
-                            </button>
+                            </a>
                             <form action="delete.php" method="POST">
                                 <input type="hidden" name="deleted_serial_number" value="<?= htmlspecialchars($device['serial_number']) ?>">
                                 <button 
-                                class="text-sm text-red-500 underline duration-300 hover:text-red-400">
+                                class="text-sm text-red-500 underline duration-300 hover:text-red-400 cursor-pointer">
                                     Delete
                                 </button>
                             </form>
