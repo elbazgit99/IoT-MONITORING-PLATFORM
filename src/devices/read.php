@@ -10,6 +10,7 @@
 
     getSessionMsg('SUCCESS_DELETION');
 ?>
+
 <!DOCTYPE html>
 <html lang="en">
 
@@ -23,83 +24,81 @@
 <body class="min-h-screen bg-[#09090B] font-sans text-white">
 
     <!-- Header -->
-    <header class="fixed top-0 left-0 z-50 w-full bg-[#09090bde] px-4 pb-5 backdrop-blur-md">
+    <header class="fixed top-0 left-0 z-50 w-full bg-[#09090bde] px-4 pb-3 backdrop-blur-md">
         <div class="w-full"></div>
 
-            <!-- Header: Title, Search, Filters and Create Button -->
-            <div class="flex flex-wrap items-center justify-between gap-4 py-5">
+        <!-- Header: Title, Search, Filters and Create Button -->
+        <div class="flex flex-wrap items-center justify-between gap-3 py-3">
 
-                <h1 class="text-2xl font-semibold"> <span class="text-red-500">IoT </span>Monitoring </h1>
+            <h1 class="text-xl font-semibold"><span class="text-red-500">IoT </span>Monitoring</h1>
 
-                <!-- Search and Filters -->
-                <div class="flex flex-1 flex-wrap items-center justify-center gap-3">
+            <!-- Search and Filters -->
+            <div class="flex flex-1 flex-wrap items-center justify-center gap-2">
 
-                    <input
-                        type="text"
-                        id="deviceSearch"
-                        placeholder="Search devices..."
-                        class="w-full max-w-xs rounded-full border border-zinc-700 bg-transparent px-4 py-2 text-sm text-white outline-none placeholder:text-zinc-500 focus:border-white"
-                    >
+                <input
+                    type="text"
+                    id="deviceSearch"
+                    placeholder="Search devices..."
+                    class="w-full max-w-xs rounded-full border border-zinc-700 bg-transparent px-4 py-1.5 text-sm text-white outline-none placeholder:text-zinc-500 focus:border-white"
+                >
 
-                    <select
-                        id="locationFilter"
-                        class="rounded-full border border-zinc-700 bg-[#09090B] px-4 py-2 text-sm text-white outline-none focus:border-white"
-                    >
-                        <option value="">All locations</option>
-                        <?php foreach ($locations as $location) { ?>
-                            <option value="<?= htmlspecialchars($location['location_name']) ?>">
-                                <?= htmlspecialchars($location['location_name']) ?>
-                            </option>
-                        <?php }; ?>
-                    </select>
+                <select
+                    id="locationFilter"
+                    class="rounded-full border border-zinc-700 bg-[#09090B] px-4 py-1.5 text-sm text-white outline-none focus:border-white"
+                >
+                    <option value="">All locations</option>
+                    <?php foreach ($locations as $location) { ?>
+                        <option value="<?= htmlspecialchars($location['location_name']) ?>">
+                            <?= htmlspecialchars($location['location_name']) ?>
+                        </option>
+                    <?php }; ?>
+                </select>
 
-                    <select
-                        id="statusFilter"
-                        class="rounded-full border border-zinc-700 bg-[#09090B] px-4 py-2 text-sm text-white outline-none focus:border-white"
-                    >
-                        <option value="">All statuses</option>
-                        <?php foreach($statuses as $status){ ?>
+                <select
+                    id="statusFilter"
+                    class="rounded-full border border-zinc-700 bg-[#09090B] px-4 py-1.5 text-sm text-white outline-none focus:border-white"
+                >
+                    <option value="">All statuses</option>
+                    <?php foreach($statuses as $status){ ?>
                         <option value="<?= htmlspecialchars($status['device_status']) ?>">
                             <?= htmlspecialchars($status['device_status']) ?>
                         </option>
-                        <?php }; ?>
-                    </select>
-
-                </div>
-
-                <!-- Create Button -->
-                <a
-                    href="./create.php"
-                    class="rounded-full border border-white px-5 py-2 text-sm font-medium text-white duration-300 hover:bg-white hover:text-black"
-                >
-                    + Add Device
-                </a>
+                    <?php }; ?>
+                </select>
 
             </div>
 
-            <!-- Statistics -->
-            <div class="grid grid-cols-2 gap-3 sm:grid-cols-4 px-40 py-2">
+            <!-- Create Button -->
+            <a
+                href="./create.php"
+                class="rounded-full border border-white px-4 py-1.5 text-sm font-medium text-white duration-300 hover:bg-white hover:text-black"
+            >
+                + Add Device
+            </a>
 
-                <div class="h-fit rounded-xl bg-zinc-900 px-3 py-1">
-                    <p class="text-xs text-zinc-500">Total Devices</p>
-                    <p class="text-lg font-semibold"><?= htmlspecialchars(count($devices)) ?></p>
-                </div>
-                
-                <div class="h-fit rounded-xl bg-zinc-900 px-3 py-1">
-                    <p class="text-xs text-zinc-500">Online</p>
-                    <p class="text-lg font-semibold text-green-500"> <?= htmlspecialchars($onlineRow['online_devices']) ?> </p>
-                </div>
+        </div>
 
-                <div class="h-fit rounded-xl bg-zinc-900 px-3 py-1">
-                    <p class="text-xs text-zinc-500">Offline</p>
-                    <p class="text-lg font-semibold text-red-500"> <?= htmlspecialchars($offlineRow['offline_devices']) ?></p>
-                </div>
+        <!-- Statistics -->
+        <div class="grid grid-cols-2 gap-2 px-40 py-1 sm:grid-cols-4">
 
-                <div class="h-fit rounded-xl bg-zinc-900 px-3 py-1">
-                    <p class="text-xs text-zinc-500">Under Maintenance</p>
-                    <p class="text-lg font-semibold text-zinc-400"><?= htmlspecialchars($maintenanceRow['under_maintenance_devices']) ?></p>
-                </div>
+            <div class="h-fit rounded-xl bg-zinc-900 px-3 py-1">
+                <p class="text-xs text-zinc-500">Total Devices</p>
+                <p class="text-base font-semibold"><?= htmlspecialchars(count($devices)) ?></p>
+            </div>
 
+            <div class="h-fit rounded-xl bg-zinc-900 px-3 py-1">
+                <p class="text-xs text-zinc-500">Online</p>
+                <p class="text-base font-semibold text-green-500"> <?= htmlspecialchars($onlineRow['online_devices']) ?> </p>
+            </div>
+
+            <div class="h-fit rounded-xl bg-zinc-900 px-3 py-1">
+                <p class="text-xs text-zinc-500">Offline</p>
+                <p class="text-base font-semibold text-red-500"> <?= htmlspecialchars($offlineRow['offline_devices']) ?></p>
+            </div>
+
+            <div class="h-fit rounded-xl bg-zinc-900 px-3 py-1">
+                <p class="text-xs text-zinc-500">Under Maintenance</p>
+                <p class="text-base font-semibold text-zinc-400"><?= htmlspecialchars($maintenanceRow['under_maintenance_devices']) ?></p>
             </div>
 
         </div>
@@ -107,70 +106,70 @@
 
 
     <!-- Main Content -->
-    <main class="mx-auto max-w-7xl px-5 pb-12 pt-[5rem] sm:px-6 sm:pt-56">
+    <main class="mx-auto max-w-7xl px-5 pb-8 pt-[5rem] sm:px-6 sm:pt-30">
 
         <section>
 
             <!-- Devices List Heading -->
-            <div class="mb-8">
-                <h2 class="text-2xl font-bold">Devices List</h2>
-                <p class="mt-1 text-sm text-zinc-500">
+            <div class="mb-5">
+                <h2 class="text-xl font-bold">Devices List</h2>
+                <p class="mt-1 text-xs text-zinc-500">
                     Manage and monitor your registered devices.
                 </p>
             </div>
 
             <!-- Devices Cards -->
-            <div class="grid grid-cols-1 gap-8 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+            <div class="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
 
                 <?php foreach ($devices as $device) { ?>
 
                     <article
-                        class="device-card flex min-h-[25rem] flex-col overflow-hidden rounded-xl bg-transparent shadow-[0_0_0_0_#27272a] duration-500 hover:bg-zinc-800 hover:shadow-[0_0_0_8px_#27272a]"
+                        class="device-card flex min-h-[18rem] flex-col overflow-hidden rounded-xl bg-transparent shadow-[0_0_0_0_#27272a] duration-500 hover:bg-zinc-800 hover:shadow-[0_0_0_8px_#27272a]"
                     >
 
                         <!-- Card Content -->
-                        <div class="flex flex-1 flex-col gap-6 p-5">
+                        <div class="flex flex-1 flex-col gap-3 p-3">
 
                             <!-- Device Name -->
-                            <div class="flex flex-col gap-2">
+                            <div class="flex flex-col gap-1">
                                 <small class="text-xs uppercase tracking-wider text-zinc-500">
                                     Device Name
                                 </small>
 
-                                <h3 class="text-xl font-semibold text-white">
+                                <h3 class="text-base font-semibold text-white">
                                     <?= htmlspecialchars($device['name']) ?>
                                 </h3>
                             </div>
 
                             <!-- Serial Number -->
-                            <div class="flex flex-col gap-2">
+                            <div class="flex flex-col gap-1">
                                 <small class="text-xs uppercase tracking-wider text-zinc-500">
                                     Serial Number
                                 </small>
 
-                                <p class="font-mono text-sm text-zinc-300">
+                                <p class="font-mono text-xs text-zinc-300">
                                     <?= htmlspecialchars($device['serial_number']); ?>
                                 </p>
                             </div>
 
                             <!-- Status -->
-                            <div class="flex flex-col gap-2">
+                            <div class="flex flex-col gap-1">
                                 <small class="text-xs uppercase tracking-wider text-zinc-500">
                                     Status
                                 </small>
 
-                                <span class="w-fit rounded-full bg-zinc-800 px-3 py-1.5 text-sm text-zinc-300">
+                                <span class="w-fit rounded-full bg-zinc-800 px-2.5 py-0.5 text-xs text-zinc-300">
                                     <?= htmlspecialchars($device['status']); ?>
                                 </span>
                             </div>
 
                             <!-- Location -->
-                            <div class="flex flex-col gap-2">
+                            <div class="flex flex-col gap-1">
                                 <small class="text-xs uppercase tracking-wider text-zinc-500">
                                     Location
                                 </small>
 
-                                <p class="text-sm text-zinc-300">
+                                <p class="text-xs text-zinc-300">
                                     <?= htmlspecialchars($device['location_name']); ?>
                                 </p>
                             </div>
@@ -178,16 +177,18 @@
                         </div>
 
                         <!-- Actions -->
-                        <div class="flex items-center gap-4 border-t border-zinc-700 px-5 py-3">
+                        <div class="flex items-center gap-3 border-t border-zinc-700 px-3 py-2">
 
                             <a href="edit.php"
-                            class="text-sm text-zinc-200 underline duration-300 hover:text-white cursor-pointer">
+                                class="cursor-pointer text-sm text-zinc-200 underline duration-300 hover:text-white">
                                 Edit
                             </a>
+
                             <form action="delete.php" method="POST">
                                 <input type="hidden" name="deleted_serial_number" value="<?= htmlspecialchars($device['serial_number']) ?>">
-                                <button 
-                                class="text-sm text-red-500 underline duration-300 hover:text-red-400 cursor-pointer">
+
+                                <button
+                                    class="cursor-pointer text-sm text-red-500 underline duration-300 hover:text-red-400">
                                     Delete
                                 </button>
                             </form>
@@ -205,7 +206,7 @@
     </main>
 
     <!-- Footer -->
-    <footer class="border-t border-zinc-800 px-5 py-6 text-center text-sm text-zinc-500">
+    <footer class="border-t border-zinc-800 px-5 py-4 text-center text-xs text-zinc-500">
         Device Management System
     </footer>
 
