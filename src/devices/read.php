@@ -5,7 +5,7 @@
     require_once __DIR__ . '/../config/database.php';
     // require_once prevents accidentally including the same file multiple times.
     // __DIR__ gives you the absolute path of the current PHP file's directory.
-    require_once __DIR__ . '/deviceQuery.php';
+    require_once __DIR__ . '/deviceQuereis.php';
     require_once __DIR__ . '/../config/session.php';
 
     getSessionMsg('SUCCESS_DELETION');
@@ -29,7 +29,7 @@
             <!-- Header: Title, Search, Filters and Create Button -->
             <div class="flex flex-wrap items-center justify-between gap-4 py-5">
 
-                <h1 class="text-2xl font-semibold">IoT Monitoring</h1>
+                <h1 class="text-2xl font-semibold"> <span class="text-red-500">IoT </span>Monitoring </h1>
 
                 <!-- Search and Filters -->
                 <div class="flex flex-1 flex-wrap items-center justify-center gap-3">
@@ -58,7 +58,7 @@
                         class="rounded-full border border-zinc-700 bg-[#09090B] px-4 py-2 text-sm text-white outline-none focus:border-white"
                     >
                         <option value="">All statuses</option>
-                        <?php foreach($locations as $status){ ?>
+                        <?php foreach($statuses as $status){ ?>
                         <option value="<?= htmlspecialchars($status['device_status']) ?>">
                             <?= htmlspecialchars($status['device_status']) ?>
                         </option>
@@ -78,26 +78,26 @@
             </div>
 
             <!-- Statistics -->
-            <div class="grid grid-cols-2 gap-3 sm:grid-cols-4">
+            <div class="grid grid-cols-2 gap-3 sm:grid-cols-4 px-40 py-2">
 
-                <div class="h-fit rounded-xl bg-zinc-900 px-3 py-2">
+                <div class="h-fit rounded-xl bg-zinc-900 px-3 py-1">
                     <p class="text-xs text-zinc-500">Total Devices</p>
-                    <p class="text-lg font-semibold">0</p>
+                    <p class="text-lg font-semibold"><?= htmlspecialchars(count($devices)) ?></p>
                 </div>
-
-                <div class="h-fit rounded-xl bg-zinc-900 px-3 py-2">
+                
+                <div class="h-fit rounded-xl bg-zinc-900 px-3 py-1">
                     <p class="text-xs text-zinc-500">Online</p>
-                    <p class="text-lg font-semibold">0</p>
+                    <p class="text-lg font-semibold text-green-500"> <?= htmlspecialchars($onlineRow['online_devices']) ?> </p>
                 </div>
 
-                <div class="h-fit rounded-xl bg-zinc-900 px-3 py-2">
+                <div class="h-fit rounded-xl bg-zinc-900 px-3 py-1">
                     <p class="text-xs text-zinc-500">Offline</p>
-                    <p class="text-lg font-semibold">0</p>
+                    <p class="text-lg font-semibold text-red-500"> <?= htmlspecialchars($offlineRow['offline_devices']) ?></p>
                 </div>
 
-                <div class="h-fit rounded-xl bg-zinc-900 px-3 py-2">
+                <div class="h-fit rounded-xl bg-zinc-900 px-3 py-1">
                     <p class="text-xs text-zinc-500">Under Maintenance</p>
-                    <p class="text-lg font-semibold">0</p>
+                    <p class="text-lg font-semibold text-zinc-400"><?= htmlspecialchars($maintenanceRow['under_maintenance_devices']) ?></p>
                 </div>
 
             </div>

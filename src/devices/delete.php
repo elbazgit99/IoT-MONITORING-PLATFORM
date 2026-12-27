@@ -15,10 +15,6 @@ require_once __DIR__ . '/../config/session.php';
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
   $serial_to_delete = $_POST['deleted_serial_number'] ?? '';
-  echo "<pre>";
-  var_dump($_POST['deleted_serial_number']);
-  var_dump($serial_to_delete);
-  echo "</pre>";
   $deleteSql = "DELETE FROM devices WHERE serial_number = ?";
   $stmt = mysqli_prepare($conn, $deleteSql);
   mysqli_stmt_bind_param($stmt, "s", $serial_to_delete);
@@ -30,7 +26,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
       header("Location:read.php");
       exit();
     }else {
-      echo "no matching devices found";
+      setSessionMsg('FAILED_DELETION', 'no matching devices found');
     }
 
   }else {
