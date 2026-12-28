@@ -7,6 +7,7 @@
     // __DIR__ gives you the absolute path of the current PHP file's directory.
     require_once __DIR__ . '/deviceQuereis.php';
     require_once __DIR__ . '/../config/session.php';
+    require_once __DIR__ . '/search.php';
 
     getSessionMsg('SUCCESS_DELETION');
 ?>
@@ -17,6 +18,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="icon" type="image/svg+xml" href="/src/assets/icon.svg">
     <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
     <title>Devices</title>
 </head>
@@ -34,13 +36,21 @@
 
             <!-- Search and Filters -->
             <div class="flex flex-1 flex-wrap items-center justify-center gap-2">
-
+            <form action="" method="POST" class="relative w-full max-w-xs">
                 <input
                     type="text"
                     id="deviceSearch"
+                    name="search"
                     placeholder="Search devices..."
-                    class="w-full max-w-xs rounded-full border border-zinc-700 bg-transparent px-4 py-1.5 text-sm text-white outline-none placeholder:text-zinc-500 focus:border-white"
+                    class="w-full rounded-full border border-zinc-700 bg-transparent py-2 pl-4 pr-12 text-sm text-white outline-none placeholder:text-zinc-500 focus:border-white"
                 >
+
+                <input
+                    type="submit"
+                    value="⌕"
+                    class="absolute right-0 top-0 h-full w-10 cursor-pointer rounded-r-full border-l border-zinc-700 text-lg text-zinc-400 hover:bg-zinc-800 hover:text-white"
+                >
+            </form>
 
                 <select
                     id="locationFilter"
@@ -178,15 +188,20 @@
 
                         <!-- Actions -->
                         <div class="flex items-center gap-3 border-t border-zinc-700 px-3 py-2">
-
-                            <a href="edit.php"
-                                class="cursor-pointer text-sm text-zinc-200 underline duration-300 hover:text-white">
+                            <!--other ways to  Send the selected device's serial number to edit.php -->
+                            <!-- <a href="edit.php?serial_number=< //htmlspecialchars($device['serial_number']) >">
                                 Edit
-                            </a>
+                            </a> -->
+                            <form action="update.php" method="POST">
+                                <input type="hidden" name="serial_to_update" value="<?= htmlspecialchars($device['serial_number']) ?>">
+                                <button
+                                    class="cursor-pointer text-sm text-zinc-200 underline duration-300 hover:text-white">
+                                    Edit
+                                </button>
+                            </form>
 
                             <form action="delete.php" method="POST">
-                                <input type="hidden" name="deleted_serial_number" value="<?= htmlspecialchars($device['serial_number']) ?>">
-
+                                <input type="hidden" name="serial_to_delete" value="<?= htmlspecialchars($device['serial_number']) ?>">
                                 <button
                                     class="cursor-pointer text-sm text-red-500 underline duration-300 hover:text-red-400">
                                     Delete

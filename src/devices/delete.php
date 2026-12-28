@@ -14,7 +14,7 @@ require_once __DIR__ . '/../config/session.php';
 // Remember: POST checks the request method; isset($_POST['deleteBtn']) checks whether a particular submitted field exists.
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-  $serial_to_delete = $_POST['deleted_serial_number'] ?? '';
+  $serial_to_delete = $_POST['serial_to_delete'] ?? '';
   $deleteSql = "DELETE FROM devices WHERE serial_number = ?";
   $stmt = mysqli_prepare($conn, $deleteSql);
   mysqli_stmt_bind_param($stmt, "s", $serial_to_delete);
@@ -22,11 +22,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
   if (mysqli_stmt_execute($stmt)) {
 
     if (mysqli_stmt_affected_rows($stmt) > 0) {
-      setSessionMsg('SUCCESS_DELETION','Device deleted Successfuly');
+      setSessionMsg('SUCCESS_DELETION','Device deleted Successfuly',$stmt);
       header("Location:read.php");
       exit();
     }else {
-      setSessionMsg('FAILED_DELETION', 'no matching devices found');
+      setSessionMsg('FAILED_DELETION', 'no matching devices found',$stmt);
     }
 
   }else {

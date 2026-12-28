@@ -16,7 +16,7 @@
     $statuses = mysqli_fetch_all($statusResult, MYSQLI_ASSOC);
 
 
-    $locationSql = "SELECT  name AS location_name FROM locations";
+    $locationSql = "SELECT DISTINCT name AS location_name FROM locations";
     $locationResult = mysqli_query($conn, $locationSql);
     $locations = mysqli_fetch_all($locationResult, MYSQLI_ASSOC);
 

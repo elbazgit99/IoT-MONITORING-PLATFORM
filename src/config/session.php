@@ -1,7 +1,7 @@
 <?php
 
-function setSessionMsg(string $sessionMsg, string $msg){
-  $_SESSION[$sessionMsg] = $msg;
+function setSessionMsg(string $sessionMsg, string $msg, object $stmt){
+  $_SESSION[$sessionMsg] = $msg . mysqli_stmt_error($stmt);
 }
 
 function getSessionMsg(string $sessionMsg){

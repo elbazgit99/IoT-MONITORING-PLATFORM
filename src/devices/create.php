@@ -4,13 +4,13 @@ session_start();
 require_once __DIR__ . '/../config/database.php';
 require_once __DIR__ . '/deviceQuereis.php';
 require_once __DIR__ . '/../validator/formValidation.php';
-// REMEMBER i just removed read.php here because it sends HTML so it is causing header error
+// REMEMBER i just moved read.php here because it sends HTML so it is causing header error
 // The error means $devices is being used in read.php before it has been defined or retrieved from the database.
 // Form validation
-// ERROR MESSAGE HOLDERS
+// ERROR MESSAGE HOLDERS init
 $serial_numberErr = $nameErr = $statusErr = $locationErr = "";
 
-// Value holders
+// Value holders init
 // To store the submitted values when they pass validation.
 $serial_numberValue = $nameValue = $statusValue = $locationValue = "";
 //This prevents PHP from trying to validate or insert data when the user is simply opening the page.
@@ -47,12 +47,13 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
     )){
       
     // SQL query template
-    $sql = "INSERT INTO devices (serial_number, name, status, location_id) VALUES (? ,? ,? ,? )";
+    $createSql = "INSERT INTO devices (serial_number, name, status, location_id) VALUES (? ,? ,? ,? )";
     // Prepare the SQL query template with the conn for db
 
-    if ($stmt = $conn->prepare($sql)) {
+    if ($createStmt = mysqli_prepare($conn, $createSql)) {
         // Bind parameters
-        $stmt->bind_param(
+        mysqli_stmt_bind_param(
+            $createStmt,
             "sssi",
             $serial_numberValue,
             $nameValue,
@@ -60,24 +61,23 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
             $locationValue
         );
         // Set parameters and execute
-        if ($stmt->execute()) {
-            $_SESSION['addSuccessMsg'] = "Device added successfully";
-            $stmt->close();
+        if (mysqli_stmt_execute($createStmt)) {
+            $_SESSION['SUCCESS_CREATION'] = "Device added successfully";
+            mysqli_stmt_close($createStmt);
             header("Location:read.php");
             exit();
         } else {
-            $_SESSION['addFailedMsg'] = "Added falied : " . $stmt->error;
+            $_SESSION['FAILED_CREATION'] = "Added falied : " . mysqli_stmt_error($createStmt);
         }
     } else {
-        $_SESSION["prepareError"] = $conn->error;
-        $conn->close();
+        $_SESSION["prepareError"] = mysqli_error($conn);
+        mysqli_close($conn);
     }
     // Location is a predefined HTTP response header.
     //header() must execute before any output.
 
     // this holds the current page path
     // header("Location: " . $_SERVER['PHP_SELF']);
-
     }
 
 };

@@ -2,85 +2,90 @@
 //rememeber seassion always needs to start before any output or any HTML
 session_start();
 require_once __DIR__ . '/../config/database.php';
+require_once __DIR__ . '/../config/session.php';
 require_once __DIR__ . '/deviceQuereis.php';
 require_once __DIR__ . '/../validator/formValidation.php';
-// REMEMBER i just removed read.php here because it sends HTML so it is causing header error
-// The error means $devices is being used in read.php before it has been defined or retrieved from the database.
-// Form validation
-// ERROR MESSAGE HOLDERS
+
+$serial_to_update = $_POST['serial_to_update'];
+$toUpdateSql = "SELECT * FROM devices WHERE serial_number = ?";
+$toUpdateStmt = mysqli_prepare($conn, $toUpdateSql);
+mysqli_stmt_bind_param(
+        $toUpdateStmt,
+        "s",
+        $serial_to_update
+    );
+mysqli_stmt_execute($toUpdateStmt);
+$toUpdateResult = mysqli_stmt_get_result($toUpdateStmt);
+$toUpdateDevice = mysqli_fetch_assoc($toUpdateResult);
+mysqli_stmt_close($toUpdateStmt);
+
+
+//ERROR MESSAGE HOLDERS
 $serial_numberErr = $nameErr = $statusErr = $locationErr = "";
-
 // Value holders
-// To store the submitted values when they pass validation.
 $serial_numberValue = $nameValue = $statusValue = $locationValue = "";
-//This prevents PHP from trying to validate or insert data when the user is simply opening the page.
-if ($_SERVER["REQUEST_METHOD"] == "POST") {
-
-    if (empty(trim($_POST["serial_number"] ?? ""))) {
+if ($_SERVER['REQUEST_METHOD'] === "POST") {
+    if (empty(trim($_POST["serial_to_update"] ?? ""))) {
         $serial_numberErr = "Serial number is required";
-    } else {
-        $serial_numberValue = trim($_POST["serial_number"]);
+    }else{
+        $serial_numberValue = trim($_POST['serial_to_update']);
     }
 
-    if (empty(trim($_POST["name"] ?? ""))) {
-        $nameErr = "Device most have a name";
-    } else {
-        $nameValue = trim($_POST["name"]);
+    if (empty(trim($_POST['name'] ?? ""))) {
+         $nameErr = "Device must have a name";
+    }else{
+        $nameValue = trim($_POST['name']);
     }
 
-    if (!in_array($_POST["status"] ?? "", ["online", "offline", "under maintenance"], true)) {
-        $statusErr = "You most select a status";
-    } else {
-        $statusValue = $_POST["status"];
+    if (!in_array($_POST['status'] ?? "",["online", "offline", "under maintenance"],true)) {
+        $statusErr = "you most select a status";
+    }else{
+        $statusValue = $_POST['status'];
     }
 
-    if (!in_array($_POST["location"] ?? "", ["1", "2", "3"], true)) {
+    if (!in_array($_POST['location'] ?? "",["1", "2", "3"],true)) {
         $locationErr = "You most select a Location";
-    } else {
-        $locationValue = $_POST["location"];
+    }else{
+        $locationValue = $_POST['location'];
     }
-    if(errorValidator(
+    //if the error inputs are empty
+    if (errorValidator(
       $serial_numberErr,
       $nameErr,
       $statusErr,
       $locationErr
-    )){
-      
-    // SQL query template
-    $sql = "INSERT INTO devices (serial_number, name, status, location_id) VALUES (? ,? ,? ,? )";
-    // Prepare the SQL query template with the conn for db
+    )) {
+        $updateSql = "UPDATE devices
+         SET name = ?,
+         status = ?,
+         location_id = ?
+         WHERE serail_number = ?";
+        if ($updateStmt = mysqli_prepare($conn, $updateSql)) {
+            mysqli_stmt_bind_param(
+                $updateStmt,
+                "ssis",
+                $nameValue,
+                $statusValue,
+                $locationValue,
+                $serial_numberValue
+            );
+            if (mysqli_stmt_execute($updateStmt)) {
+                setSessionMsg('SUCCESS_UPDATE','Device updated successfuly',$updateStmt);
+                mysqli_stmt_close($updateStmt);
+                header("Location:read.php");
+                exit();
+            }else{
+                setSessionMsg('FAILED_UPDATE','failed to update device',$updateStmt);
+            }
+            
+        };
+        mysqli_stmt_close($updateStmt);
+    };
+    
+}
 
-    if ($stmt = $conn->prepare($sql)) {
-        // Bind parameters
-        $stmt->bind_param(
-            "sssi",
-            $serial_numberValue,
-            $nameValue,
-            $statusValue,
-            $locationValue
-        );
-        // Set parameters and execute
-        if ($stmt->execute()) {
-            $_SESSION['addSuccessMsg'] = "Device added successfully";
-            $stmt->close();
-            header("Location:read.php");
-            exit();
-        } else {
-            $_SESSION['addFailedMsg'] = "Added falied : " . $stmt->error;
-        }
-    } else {
-        $_SESSION["prepareError"] = $conn->error;
-        $conn->close();
-    }
-    // Location is a predefined HTTP response header.
-    //header() must execute before any output.
 
-    // this holds the current page path
-    // header("Location: " . $_SERVER['PHP_SELF']);
 
-    }
-
-};
 ?>
 <!DOCTYPE html>
 <html lang="en">
@@ -98,9 +103,8 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
     <section id="ticketModal"
         class="w-full max-w-md">
 
-        <form id="creatCardForm" method="POST" action="edit.php"
+        <form id="creatCardForm" method="POST" action="update.php"
             class="flex flex-col gap-3 rounded-xl border border-zinc-800 bg-zinc-900 p-4 shadow-[0_0_0_0_#27272a] duration-500 hover:shadow-[0_0_0_8px_#27272a]">
-            <input type="hidden" id="">
             <!-- Form Header -->
             <div class="flex flex-col gap-0.5">
                 <h2 class="text-xl font-bold text-white"> Create Device </h2>
@@ -115,7 +119,7 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
                 <small class="text-xs text-red-400">*<?= $serial_numberErr; ?></small>
 
                 <input id="titleInpt" type="text" name="serial_number"
-                    value="<?= htmlspecialchars($serial_numberValue); ?>"
+                    value="<?= htmlspecialchars($toUpdateDevice['serial_number']); ?>"
                     class="w-full rounded-full border border-zinc-700 bg-zinc-800 px-4 py-2 text-white outline-none duration-300 placeholder:text-zinc-500 focus:border-zinc-500"
                     placeholder="Enter serial number...">
             </label>
@@ -127,7 +131,7 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
                 <small class="text-xs text-red-400">*<?= $nameErr; ?></small>
 
                 <input id="descriptionInpt" type="text" name="name"
-                    value="<?= htmlspecialchars($nameValue) ?>"
+                    value="<?= htmlspecialchars($toUpdateDevice["name"]); ?>"
                     class="w-full rounded-full border border-zinc-700 bg-zinc-800 px-4 py-2 text-white outline-none duration-300 placeholder:text-zinc-500 focus:border-zinc-500"
                     placeholder="Enter device name...">
             </label>
@@ -149,12 +153,12 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
                             <select id="statusSelection" name="status"
                                 class="w-full rounded-full border border-zinc-700 bg-zinc-800 px-4 py-2 text-sm text-white outline-none duration-300 focus:border-zinc-500
                                 [&:has(option:checked:disabled)]:text-gray-500">
-
+                                <?php foreach($statuses as $status){?>
                                 <option value="" selected disabled>Select status ...</option>
-                                <option value="online">online</option>
-                                <option value="offline">offline</option>
-                                <option value="under maintenance">under maintenance</option>
-
+                                <option value="<?= htmlspecialchars($toUpdateDevice['status']) ?>" <?= htmlspecialchars($toUpdateDevice['status'] === $status ? 'selected' : '') ?>>
+                                    <?= htmlspecialchars($toUpdateDevice['status']) ?>
+                                </option>
+                                <? }; ?>
                             </select>
                         </label>
                     </div>
@@ -183,9 +187,9 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
 
             <!-- Buttons -->
             <span id="modalBtnsSpn" class="flex flex-col gap-2">
-                <button type="submit"
+                <button 
                     class="w-full rounded-full bg-white/80 px-4 py-2.5 text-sm font-semibold text-black duration-300 hover:bg-zinc-300 active:scale-[0.98]">
-                    Add
+                    Update
                 </button>
 
                 <a id="HiddBtn" href="./read.php"
