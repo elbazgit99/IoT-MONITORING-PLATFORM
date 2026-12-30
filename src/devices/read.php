@@ -3,10 +3,10 @@
     // We separated these PHP files because read.php contains HTML.
     // HTTP headers must be sent before HTML output, especially when using header() for redirects.
     require_once __DIR__ . '/../config/database.php';
+    require_once __DIR__ . '/../config/session.php';
     // require_once prevents accidentally including the same file multiple times.
     // __DIR__ gives you the absolute path of the current PHP file's directory.
     require_once __DIR__ . '/deviceQuereis.php';
-    require_once __DIR__ . '/../config/session.php';
     require_once __DIR__ . '/search.php';
 
     getSessionMsg('SUCCESS_DELETION');
@@ -77,6 +77,23 @@
                 </select>
 
             </div>
+            <a href="statistics.php"
+            class="inline-flex items-center justify-center w-10 h-10 rounded-full border border-zinc-800 bg-[#09090B] text-zinc-400 hover:text-white transition-colors"
+            title="Locations Statistics">
+
+                <svg xmlns="http://www.w3.org/2000/svg"
+                    width="20" height="20"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2"
+                    stroke-linecap="round"
+                    stroke-linejoin="round">
+                    <path d="M20 10c0 5-8 11-8 11S4 15 4 10a8 8 0 1 1 16 0Z"/>
+                    <circle cx="12" cy="10" r="2.5"/>
+                </svg>
+
+            </a>
 
             <!-- Create Button -->
             <a
@@ -116,7 +133,7 @@
 
 
     <!-- Main Content -->
-    <main class="mx-auto max-w-7xl px-5 pb-8 pt-[5rem] sm:px-6 sm:pt-30">
+    <main class="mx-auto max-w-7xl px-5 pb-8 pt-[5rem] sm:px-6 sm:pt-35">
 
         <section>
 
@@ -131,7 +148,7 @@
             <!-- Devices Cards -->
             <div class="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
 
-                <?php foreach ($devices as $device) { ?>
+                <?php foreach ($search as $device) { ?>
 
                     <article
                         class="device-card flex min-h-[18rem] flex-col overflow-hidden rounded-xl bg-transparent shadow-[0_0_0_0_#27272a] duration-500 hover:bg-zinc-800 hover:shadow-[0_0_0_8px_#27272a]"
@@ -192,7 +209,7 @@
                             <!-- <a href="edit.php?serial_number=< //htmlspecialchars($device['serial_number']) >">
                                 Edit
                             </a> -->
-                            <form action="update.php" method="POST">
+                            <form action="update.php" method="GET">
                                 <input type="hidden" name="serial_to_update" value="<?= htmlspecialchars($device['serial_number']) ?>">
                                 <button
                                     class="cursor-pointer text-sm text-zinc-200 underline duration-300 hover:text-white">

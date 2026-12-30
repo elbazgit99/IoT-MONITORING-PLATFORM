@@ -11,6 +11,8 @@
     // Returns associative arrays, using column names as keys. Then access values using column names.
     $devices = mysqli_fetch_all($result, MYSQLI_ASSOC);
 
+
+
     $statusSql  = "SELECT DISTINCT devices.status AS device_status FROM devices";
     $statusResult = mysqli_query($conn, $statusSql);
     $statuses = mysqli_fetch_all($statusResult, MYSQLI_ASSOC);

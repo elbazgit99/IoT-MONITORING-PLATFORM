@@ -39,166 +39,168 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
     } else {
         $locationValue = $_POST["location"];
     }
-    if(errorValidator(
-      $serial_numberErr,
-      $nameErr,
-      $statusErr,
-      $locationErr
-    )){
-      
-    // SQL query template
-    $createSql = "INSERT INTO devices (serial_number, name, status, location_id) VALUES (? ,? ,? ,? )";
-    // Prepare the SQL query template with the conn for db
+    if (errorValidator(
+        $serial_numberErr,
+        $nameErr,
+        $statusErr,
+        $locationErr
+    )) {
 
-    if ($createStmt = mysqli_prepare($conn, $createSql)) {
-        // Bind parameters
-        mysqli_stmt_bind_param(
-            $createStmt,
-            "sssi",
-            $serial_numberValue,
-            $nameValue,
-            $statusValue,
-            $locationValue
-        );
-        // Set parameters and execute
-        if (mysqli_stmt_execute($createStmt)) {
-            $_SESSION['SUCCESS_CREATION'] = "Device added successfully";
-            mysqli_stmt_close($createStmt);
-            header("Location:read.php");
-            exit();
+        // SQL query template
+        $createSql = "INSERT INTO devices (serial_number, name, status, location_id) VALUES (? ,? ,? ,? )";
+        // Prepare the SQL query template with the conn for db
+
+        if ($createStmt = mysqli_prepare($conn, $createSql)) {
+            // Bind parameters
+            mysqli_stmt_bind_param(
+                $createStmt,
+                "sssi",
+                $serial_numberValue,
+                $nameValue,
+                $statusValue,
+                $locationValue
+            );
+            // Set parameters and execute
+            if (mysqli_stmt_execute($createStmt)) {
+                $_SESSION['SUCCESS_CREATION'] = "Device added successfully";
+                mysqli_stmt_close($createStmt);
+                header("Location:read.php");
+                exit();
+            } else {
+                $_SESSION['FAILED_CREATION'] = "Added falied : " . mysqli_stmt_error($createStmt);
+            }
         } else {
-            $_SESSION['FAILED_CREATION'] = "Added falied : " . mysqli_stmt_error($createStmt);
+            $_SESSION["prepareError"] = mysqli_error($conn);
+            mysqli_close($conn);
         }
-    } else {
-        $_SESSION["prepareError"] = mysqli_error($conn);
-        mysqli_close($conn);
-    }
-    // Location is a predefined HTTP response header.
-    //header() must execute before any output.
+        // Location is a predefined HTTP response header.
+        //header() must execute before any output.
 
-    // this holds the current page path
-    // header("Location: " . $_SERVER['PHP_SELF']);
+        // this holds the current page path
+        // header("Location: " . $_SERVER['PHP_SELF']);
     }
-
 };
 ?>
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
     <title>CREATE DEVICE</title>
 </head>
+
 <body class="min-h-screen bg-[#09090B] font-sans text-white">
 
-<!-- Create Device Section -->
-<main class="flex min-h-screen items-center justify-center px-5 py-5">
+    <!-- Create Device Section -->
+    <main class="flex min-h-screen items-center justify-center px-5 py-5">
 
-    <section id="ticketModal"
-        class="w-full max-w-md">
+        <section id="ticketModal"
+            class="w-full max-w-md">
 
-        <form id="creatCardForm" method="POST" action="create.php"
-            class="flex flex-col gap-3 rounded-xl border border-zinc-800 bg-zinc-900 p-4 shadow-[0_0_0_0_#27272a] duration-500 hover:shadow-[0_0_0_8px_#27272a]">
-            <input type="hidden" id="">
-            <!-- Form Header -->
-            <div class="flex flex-col gap-0.5">
-                <h2 class="text-xl font-bold text-white"> Create Device </h2>
+            <form id="creatCardForm" method="POST" action="create.php"
+                class="flex flex-col gap-3 rounded-xl border border-zinc-800 bg-zinc-900 p-4 shadow-[0_0_0_0_#27272a] duration-500 hover:shadow-[0_0_0_8px_#27272a]">
+                <input type="hidden" id="">
+                <!-- Form Header -->
+                <div class="flex flex-col gap-0.5">
+                    <h2 class="text-xl font-bold text-white"> Create Device </h2>
 
-                <small class="text-xs text-red-400">* Required field</small>
-            </div>
+                    <small class="text-xs text-red-400">* Required field</small>
+                </div>
 
-            <!-- Serial Number -->
-            <label class="flex flex-col gap-1 text-sm font-medium text-zinc-300">
-                Serial number
+                <!-- Serial Number -->
+                <label class="flex flex-col gap-1 text-sm font-medium text-zinc-300">
+                    Serial number
 
-                <small class="text-xs text-red-400">*<?= $serial_numberErr; ?></small>
+                    <small class="text-xs text-red-400">*<?= $serial_numberErr; ?></small>
 
-                <input id="titleInpt" type="text" name="serial_number"
-                    value="<?= htmlspecialchars($serial_numberValue); ?>"
-                    class="w-full rounded-full border border-zinc-700 bg-zinc-800 px-4 py-2 text-white outline-none duration-300 placeholder:text-zinc-500 focus:border-zinc-500"
-                    placeholder="Enter serial number...">
-            </label>
+                    <input id="titleInpt" type="text" name="serial_number"
+                        value="<?= htmlspecialchars($serial_numberValue); ?>"
+                        class="w-full rounded-full border border-zinc-700 bg-zinc-800 px-4 py-2 text-white outline-none duration-300 placeholder:text-zinc-500 focus:border-zinc-500"
+                        placeholder="Enter serial number...">
+                </label>
 
-            <!-- Device Name -->
-            <label class="flex flex-col gap-1 text-sm font-medium text-zinc-300">
-                Name
+                <!-- Device Name -->
+                <label class="flex flex-col gap-1 text-sm font-medium text-zinc-300">
+                    Name
 
-                <small class="text-xs text-red-400">*<?= $nameErr; ?></small>
+                    <small class="text-xs text-red-400">*<?= $nameErr; ?></small>
 
-                <input id="descriptionInpt" type="text" name="name"
-                    value="<?= htmlspecialchars($nameValue) ?>"
-                    class="w-full rounded-full border border-zinc-700 bg-zinc-800 px-4 py-2 text-white outline-none duration-300 placeholder:text-zinc-500 focus:border-zinc-500"
-                    placeholder="Enter device name...">
-            </label>
+                    <input id="descriptionInpt" type="text" name="name"
+                        value="<?= htmlspecialchars($nameValue) ?>"
+                        class="w-full rounded-full border border-zinc-700 bg-zinc-800 px-4 py-2 text-white outline-none duration-300 placeholder:text-zinc-500 focus:border-zinc-500"
+                        placeholder="Enter device name...">
+                </label>
 
-            <!-- Device Details -->
-            <fieldset id="ticketDetails"
-                class="flex flex-col gap-3 rounded-lg border border-zinc-700 p-3">
+                <!-- Device Details -->
+                <fieldset id="ticketDetails"
+                    class="flex flex-col gap-3 rounded-lg border border-zinc-700 p-3">
 
-                <legend id="detailsLegend" class="px-2 text-xs font-semibold text-zinc-300"> Device Details </legend>
+                    <legend id="detailsLegend" class="px-2 text-xs font-semibold text-zinc-300"> Device Details </legend>
 
-                <div id="detailsRow" class="flex flex-col gap-3">
+                    <div id="detailsRow" class="flex flex-col gap-3">
 
-                    <!-- Status -->
-                    <div>
-                        <label class="flex flex-col gap-1 text-sm font-medium text-zinc-300">
-                            Status
+                        <!-- Status -->
+                        <div>
+                            <label class="flex flex-col gap-1 text-sm font-medium text-zinc-300">
+                                Status
 
-                            <small class="text-xs text-red-400">*<?= $statusErr; ?></small>
-                            <select id="statusSelection" name="status"
-                                class="w-full rounded-full border border-zinc-700 bg-zinc-800 px-4 py-2 text-sm text-white outline-none duration-300 focus:border-zinc-500
+                                <small class="text-xs text-red-400">*<?= $statusErr; ?></small>
+                                <select id="statusSelection" name="status"
+                                    class="w-full rounded-full border border-zinc-700 bg-zinc-800 px-4 py-2 text-sm text-white outline-none duration-300 focus:border-zinc-500
                                 [&:has(option:checked:disabled)]:text-gray-500">
 
-                                <option value="" selected disabled>Select status ...</option>
-                                <option value="online">online</option>
-                                <option value="offline">offline</option>
-                                <option value="under maintenance">under maintenance</option>
+                                    <option value="" selected disabled>Select status ...</option>
+                                    <option value="online">online</option>
+                                    <option value="offline">offline</option>
+                                    <option value="under maintenance">under maintenance</option>
 
-                            </select>
-                        </label>
-                    </div>
+                                </select>
+                            </label>
+                        </div>
 
-                    <!-- Location -->
-                    <div>
-                        <label class="flex flex-col gap-1 text-sm font-medium text-zinc-300">
+                        <!-- Location -->
+                        <div>
+                            <label class="flex flex-col gap-1 text-sm font-medium text-zinc-300">
 
-                            Location
+                                Location
 
-                            <small class="text-xs text-red-400">*<?= $locationErr; ?> </small>
-                            <select name="location"
-                                class="w-full rounded-full border border-zinc-700 bg-zinc-800 px-4 py-2 text-sm text-white outline-none duration-300 focus:border-zinc-500 
+                                <small class="text-xs text-red-400">*<?= $locationErr; ?> </small>
+                                <select name="location"
+                                    class="w-full rounded-full border border-zinc-700 bg-zinc-800 px-4 py-2 text-sm text-white outline-none duration-300 focus:border-zinc-500 
                                  [&:has(option:checked:disabled)]:text-gray-500">
-                                <option value="" class="text-zinc-400" selected disabled>Select location...</option>
-                                <option value="1">YouCode Yousoufia</option>
-                                <option value="2">YouCode Safi</option>
-                                <option value="3">YouCode Nador</option>
+                                    <option value="" class="text-zinc-400" selected disabled>Select location...</option>
+                                    <option value="1">YouCode Yousoufia</option>
+                                    <option value="2">YouCode Safi</option>
+                                    <option value="3">YouCode Nador</option>
 
-                            </select>
-                        </label>
+                                </select>
+                            </label>
+                        </div>
+
                     </div>
+                </fieldset>
 
-                </div>
-            </fieldset>
+                <!-- Buttons -->
+                <span id="modalBtnsSpn" class="flex flex-col gap-2">
+                    <button type="submit"
+                        class="w-full rounded-full bg-white/80 px-4 py-2.5 text-sm font-semibold text-black duration-300 hover:bg-zinc-300 active:scale-[0.98]">
+                        Add
+                    </button>
 
-            <!-- Buttons -->
-            <span id="modalBtnsSpn" class="flex flex-col gap-2">
-                <button type="submit"
-                    class="w-full rounded-full bg-white/80 px-4 py-2.5 text-sm font-semibold text-black duration-300 hover:bg-zinc-300 active:scale-[0.98]">
-                    Add
-                </button>
+                    <a id="HiddBtn" href="./read.php"
+                        class="w-full rounded-full bg-zinc-800 px-4 py-2.5 text-center text-sm font-semibold text-zinc-200 duration-300 hover:bg-zinc-700 active:scale-[0.98]">
+                        Hide
+                    </a>
 
-                <a id="HiddBtn" href="./read.php"
-                    class="w-full rounded-full bg-zinc-800 px-4 py-2.5 text-center text-sm font-semibold text-zinc-200 duration-300 hover:bg-zinc-700 active:scale-[0.98]">
-                    Hide
-                </a>
+                </span>
 
-            </span>
+            </form>
 
-        </form>
+        </section>
 
-    </section>
-
-</main>
+    </main>
 </body>
+
 </html>
