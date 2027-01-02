@@ -151,7 +151,7 @@
                 <?php foreach ($search as $device) { ?>
 
                     <article
-                        class="device-card flex min-h-[18rem] flex-col overflow-hidden rounded-xl bg-transparent shadow-[0_0_0_0_#27272a] duration-500 hover:bg-zinc-800 hover:shadow-[0_0_0_8px_#27272a]"
+                        class="device-card border-x-1 border-zinc-900 flex min-h-[18rem] flex-col overflow-hidden rounded-xl bg-transparent shadow-[0_0_0_0_#27272a] duration-500 hover:bg-zinc-800 hover:shadow-[0_0_0_8px_#27272a]"
                     >
 
                         <!-- Card Content -->
@@ -204,7 +204,7 @@
                         </div>
 
                         <!-- Actions -->
-                        <div class="flex items-center gap-3 border-t border-zinc-700 px-3 py-2">
+                        <div class="flex items-center gap-3 border-t border-zinc-800 px-3 py-2">
                             <!--other ways to  Send the selected device's serial number to edit.php -->
                             <!-- <a href="edit.php?serial_number=< //htmlspecialchars($device['serial_number']) >">
                                 Edit

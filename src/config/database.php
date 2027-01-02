@@ -1,14 +1,14 @@
 <?php
-    $servername = getenv("DB_HOST");
-    $username = getenv("DB_USER");
-    $password = getenv("DB_PASSWORD");
-    $dbname = getenv("DB_NAME");
+    $DB_HOST = getenv("DB_HOST");
+    $DB_USER = getenv("DB_USER");
+    $DB_PASSWORD = getenv("DB_PASSWORD");
+    $DB_NAME = getenv("DB_NAME");
 
     $conn = mysqli_connect(
-        $servername,
-        $username,
-        $password,
-        $dbname
+        $DB_HOST,
+        $DB_USER,
+        $DB_PASSWORD,
+        $DB_NAME
     );
 
 if (!$conn) {
